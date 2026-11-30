@@ -1045,15 +1045,36 @@
 		var close = el('button', 'gcalmk-close', '×');
 		close.type = 'button';
 		close.setAttribute('aria-label', 'Schließen');
-		var done = function () {
+		// Der Dialog bekommt einen eigenen Verlaufseintrag: "Zurück" im Browser schließt ihn, statt die Seite zu verlassen.
+		var pushed = false, closed = false;
+		var finish = function () {
+			closed = true;
 			document.removeEventListener('keydown', onKey);
+			window.removeEventListener('popstate', onPop);
 			if (overlay.parentNode) { overlay.parentNode.removeChild(overlay); }
 			if (previous && previous.focus) { previous.focus(); }
+		};
+		var onPop = function () {
+			if (closed) { return; }
+			pushed = false; // der Eintrag wurde bereits durch "Zurück" entfernt
+			finish();
+		};
+		var done = function () {
+			if (closed) { return; }
+			var p = pushed;
+			pushed = false;
+			finish();
+			if (p) { try { window.history.back(); } catch (e) { /* ignorieren */ } }
 		};
 		var onKey = function (e) { if (e.key === 'Escape') { done(); } };
 		close.addEventListener('click', done);
 		overlay.addEventListener('click', function (e) { if (e.target === overlay) { done(); } });
 		document.addEventListener('keydown', onKey);
+		try {
+			window.history.pushState({ gcalmk: 1 }, '');
+			pushed = true;
+			window.addEventListener('popstate', onPop);
+		} catch (e) { /* Verlauf nicht verfügbar */ }
 		box.appendChild(close);
 		buildFn(box, done);
 		overlay.appendChild(box);
