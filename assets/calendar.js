@@ -694,6 +694,7 @@
 				self.renderAreas();
 				self.renderTags();
 				self.render();
+				self.jumpToToday();
 			})
 			.catch(function () {
 				self.body.textContent = '';
@@ -707,6 +708,23 @@
 		this.month = ((m % 12) + 12) % 12;
 		this.render();
 		this.scrollTo(null); // nach dem Monatswechsel ganz nach oben (zum Kalenderanfang)
+	};
+
+	// Beim Aufruf direkt zum heutigen Tag springen (Kalenderansicht, aktueller Monat, Seite noch nicht gescrollt, keine Ankersprünge).
+	Calendar.prototype.jumpToToday = function () {
+		var self = this;
+		if (this.root.getAttribute('data-jump') === '0' || this.prefs.view === 'list' || this.query || location.hash) { return; }
+		var go = function () {
+			var t = self.body.querySelector('.gcalmk-is-today');
+			if (!t) { return; }
+			var gk = parseInt(window.getComputedStyle(self.root).getPropertyValue('--gk-top'), 10) || 0;
+			window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.pageYOffset - gk - self.sticky.offsetHeight - 6));
+		};
+		go();
+		// Layout (Bilder, Schriften, Theme-Header) kann sich nach dem Laden noch verschieben: einmal nachziehen, solange nicht selbst gescrollt wurde.
+		var y = window.pageYOffset;
+		var again = function () { if (Math.abs(window.pageYOffset - y) < 3) { go(); } };
+		if (document.readyState === 'complete') { setTimeout(again, 300); } else { window.addEventListener('load', function () { setTimeout(again, 100); }); }
 	};
 
 	// Scrollt zum Element (unterhalb des mitlaufenden Kopfbereichs) bzw. ohne Element zum Anfang des Kalenders (nur wenn man schon weiter unten ist).

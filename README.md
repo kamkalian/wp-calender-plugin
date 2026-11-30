@@ -20,6 +20,7 @@ Der Key kann alternativ in der `wp-config.php` stehen: `define( 'GCALMK_API_KEY'
 | `bereich="Name"` | Bereich beim Laden vorgewählt |
 | `bereiche="nein"` | Bereichs-Dropdown ausblenden |
 | `breite="inhalt"` | Standard ist die volle Fensterbreite; so nur Breite des Theme-Inhaltsbereichs |
+| `springen="nein"` | Beim Aufruf nicht automatisch zum heutigen Tag springen |
 | `oben="70"` | Abstand des fixierten Kopfbereichs zum oberen Fensterrand in Pixel (bei festem Theme-Header) |
 
 ## Tags
